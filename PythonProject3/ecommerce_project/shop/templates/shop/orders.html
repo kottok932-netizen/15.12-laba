@@ -1,0 +1,68 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Мои заказы - Интернет-магазин{% endblock %}
+
+{% block content %}
+<h1>Мои заказы</h1>
+
+{% if orders %}
+<div class="row">
+    {% for order in orders %}
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-0">Заказ #{{ order.id }}</h5>
+                    <div>
+                        <span class="badge bg-{% if order.status == 'NEW' %}primary{% elif order.status == 'PAID' %}info{% elif order.status == 'SHIPPED' %}success{% else %}danger{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <span class="text-muted ms-2">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>ФИО:</strong> {{ order.full_name }}</p>
+                        <p><strong>Телефон:</strong> {{ order.phone }}</p>
+                        <p><strong>Адрес:</strong> {{ order.address }}</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h4>Общая сумма: {{ order.total_price }} руб.</h4>
+                    </div>
+                </div>
+                
+                <h6>Состав заказа:</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Цена</th>
+                            <th>Количество</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.price_at_purchase }} руб.</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.price_at_purchase|floatformat:2 }} руб.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    У вас пока нет заказов
+</div>
+<a href="{% url 'index' %}" class="btn btn-primary">Перейти к покупкам</a>
+{% endif %}
+{% endblock %}
